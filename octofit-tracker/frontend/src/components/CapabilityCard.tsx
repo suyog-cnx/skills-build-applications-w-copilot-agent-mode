@@ -1,34 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
+import type { ReactNode } from 'react';
 
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
   emptyText: string;
+  items: T[] | null;
+  error: string | null;
   renderItems: (items: T[]) => ReactNode;
 };
 
-export function CapabilityCard<T>({ title, description, path, emptyText, renderItems }: Props<T>) {
-  const [items, setItems] = useState<T[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setItems(null);
-    setError(null);
-    getJson<{ [key: string]: T[] }>(path)
-      .then((data) => {
-        if (!active) return;
-        const key = Object.keys(data)[0];
-        setItems(data[key] ?? []);
-      })
-      .catch(() => {
-        if (active) setError('Unable to load data. Please try again.');
-      });
-    return () => { active = false; };
-  }, [path]);
-
+export function CapabilityCard<T>({ title, description, emptyText, items, error, renderItems }: Props<T>) {
   return (
     <section className="card h-100">
       <div className="card-body">
